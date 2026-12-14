@@ -5,13 +5,14 @@ I = prod_{j in S} cos(2 sum_{i in S\\j} th_ij z_i).
  B3 = B1 * exp(-2 k lam_min(M_S)),  M_S = sum_{j notin S} w_j w_j^T   (valid if 2 sum_{i in S}|th_ij| <= pi/2 for all j notin S;
       uses cos x <= exp(-x^2/2) on |x|<=pi/2 and z.z = k)
  B2 = sqrt(E A^2) sqrt(E (1-I)^2)                                (Cauchy-Schwarz, computed numerically)
-(a) public models; (b) synthetic dense couplings th_ij ~ N(0, c^2/n), th_i ~ U[-pi, pi], mean |S| fixed, n = 100..3200."""
+(a) public models; MC (|S| > KEX) squares bias-corrected by var/N.
+(b) synthetic dense couplings th_ij ~ N(0, c^2/n), th_i ~ U[-pi, pi], mean |S| fixed, n = 100..3200."""
+import sys, json, itertools, numpy as np
 import os
 ROOT = os.environ.get("IQP_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import sys, json, itertools, numpy as np
 sys.path.insert(0, ROOT + "/analysis")
 from iqp_io import load, CFG
-KEX = 12; MC = 4096
+KEX = 14; MC = 8192
 def split(th, n):
     T = np.zeros((n, n)); iu = np.triu_indices(n, 1); assert len(th) == n + len(iu[0]); T[iu] = th[n:]; return np.asarray(th[:n]), T + T.T
 def quant(S, t1, T, rng):
@@ -19,23 +20,24 @@ def quant(S, t1, T, rng):
     Z = (1 - 2 * ((np.arange(2 ** k)[:, None] >> np.arange(k)) & 1)) if exact else rng.choice([-1, 1], (MC, k))
     W = T[np.ix_(S, out)]                                   # (k, n-k): column j = w_j
     A = np.cos(2 * Z @ t1[S]) * np.prod(np.cos(2 * Z @ W), axis=1); I = np.prod(np.cos(2 * Z @ T[np.ix_(S, S)]), axis=1)
-    d = float(np.mean(A * (1 - I))); muQ = float(A.mean())
+    D = A * (1 - I); d = float(np.mean(D)); muQ = float(A.mean())
+    d2 = d * d - (0. if exact else float(D.var(ddof=1)) / len(D))   # unbiased estimate of Delta^2
     B1 = 4 * float(np.sum(np.triu(T[np.ix_(S, S)], 1) ** 2))
     cond = bool(2 * np.abs(W).sum(0).max() <= np.pi / 2) if k > 0 else True
     lam = float(np.linalg.eigvalsh(W @ W.T)[0]) if k > 0 else 0.
     B3 = B1 * np.exp(-2 * k * lam) if cond else np.nan
     B2 = float(np.sqrt(np.mean(A ** 2) * np.mean((1 - I) ** 2)))
-    return d, muQ, B1, B2, B3, cond, exact
+    return d, muQ, B1, B2, B3, cond, exact, d2
 def run(t1, T, a, nops, rng):
     n = len(t1); rows = []
     for _ in range(nops):
         S = np.flatnonzero(rng.random(n) < a)
-        rows.append((0, 0, 0, 0, 0, True, True, 0) if len(S) == 0 else quant(S, t1, T, rng) + (len(S),))
-    R = np.array([r[:5] for r in rows], float); cond = np.array([r[5] for r in rows]); ex = np.array([r[6] for r in rows]); ks = np.array([r[7] for r in rows])
+        rows.append((0, 0, 0, 0, 0, True, True, 0, 0) if len(S) == 0 else quant(S, t1, T, rng) + (len(S),))
+    R = np.array([r[:5] for r in rows], float); cond = np.array([r[5] for r in rows]); ex = np.array([r[6] for r in rows]); d2 = np.array([r[7] for r in rows]); ks = np.array([r[8] for r in rows])
     B3 = np.where(cond, R[:, 4], R[:, 2])                    # fall back to B1 where the B3 condition fails
-    return {"MMD2": float(np.mean(R[:, 0] ** 2)), "MMD2_B1": float(np.mean(R[:, 2] ** 2)), "MMD2_B2": float(np.mean(R[:, 3] ** 2)),
-            "MMD2_B3": float(np.mean(B3 ** 2)), "frac_cond": float(cond.mean()), "frac_exact": float(ex.mean()), "mean_k": float(ks.mean()),
-            "violations_B1": int(np.sum(np.abs(R[:, 0]) > R[:, 2] + 1e-12)), "violations_B3": int(np.sum(cond & ex & (np.abs(R[:, 0]) > R[:, 4] + 1e-12))),
+    return {"MMD2": float(np.mean(d2)), "MMD2_naive": float(np.mean(R[:, 0] ** 2)), "MMD2_B1": float(np.mean(R[:, 2] ** 2)), "MMD2_B2": float(np.mean(R[:, 3] ** 2)),
+            "MMD2_B3": float(np.mean(B3 ** 2)), "frac_cond": float(cond.mean()), "frac_exact": float(ex.mean()), "frac_mc_kge2": float(np.mean(~ex[ks >= 2])) if np.any(ks >= 2) else 0., "mean_k": float(ks.mean()),
+            "violations_B1": int(np.sum(np.abs(R[:, 0]) > R[:, 2] + 1e-12)), "violations_B3": int(np.sum(cond & ex & (np.abs(R[:, 0]) > R[:, 4] + 1e-12))), "MMD2_B3_over_MMD2": float(np.mean(B3 ** 2) / max(np.mean(d2), 1e-300)),
             "median_ratio_B3_over_abs": float(np.median((B3 / np.maximum(np.abs(R[:, 0]), 1e-300))[ks >= 2]))}
 res = {"public": {}, "synthetic": []}
 SIG = {"genomic-805": [10.0187221, 7.70050841, 4.26859077], "dwave": [7.76208735, 6.1514226, 3.92810387],

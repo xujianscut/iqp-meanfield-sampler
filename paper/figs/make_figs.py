@@ -1,25 +1,25 @@
-"""Figures for the PRL draft. Inputs: analysis/f10_mf_mmd.json, f11_bound.json, f12_small_tvd.json, f13_orders.json."""
+"""Figures for the PRL draft. Inputs: analysis/f10_mf_mmd.json, f11_bound.json, f12_small_tvd.json, f13_orders.json, f14_ensemble.json."""
 import os
-ROOT = os.environ.get("IQP_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.environ.get("IQP_ROOT", os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import json, os, numpy as np, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 A = ROOT + "/analysis/"; O = ROOT + "/paper/figs/"
 C = ["#257de0", "#f47230", "#00b894", "#f2a600"]; GR = "#666666"; MK = ["o", "s", "^", "D"]
 plt.rcParams.update({"font.size": 8, "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6, "lines.linewidth": 1.6,
                      "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False, "pdf.fonttype": 42, "font.family": "serif"})
-f10 = json.load(open(A + "f10_mf_mmd.json")); f11 = json.load(open(A + "f11_bound.json")); f12 = json.load(open(A + "f12_small_tvd.json")); f13 = json.load(open(A + "f13_orders.json"))
-assert len(f10) == 4 and len(f11["synthetic"]) == 72 and len(f12) == 10 and len(f13) == 4
+f10 = json.load(open(A + "f10_mf_mmd.json")); f11 = json.load(open(A + "f11_bound.json")); f12 = json.load(open(A + "f12_small_tvd.json")); f13 = json.load(open(A + "f13_orders.json")); f14 = json.load(open(A + "f14_ensemble.json"))
+assert len(f10) == 4 and len(f11["synthetic"]) == 72 and len(f12) == 10 and len(f13) == 4 and len(f14) == 24
 NICE = {"genomic-805": "genomic", "dwave": "D-Wave", "MNIST": "MNIST", "scale_free": "scale-free"}
 
-# ---------- Fig 1: MMD^2 vs n ----------
+# ---------- Fig 1: MMD^2 vs n, simulation vs exact ensemble average (Proposition 1, f14) ----------
 fig, ax = plt.subplots(figsize=(3.4, 3.0))
-for ci, (c, m) in enumerate([(0.5, 4), (0.5, 10), (0.8, 4)]):
-    rows = [r for r in f11["synthetic"] if r["c"] == c and r["m"] == m]; ns = sorted({r["n"] for r in rows})
-    mu = np.array([np.mean([r["MMD2"] for r in rows if r["n"] == n]) for n in ns]); se = np.array([np.std([r["MMD2"] for r in rows if r["n"] == n]) / np.sqrt(3) for n in ns])
-    b3 = np.array([np.mean([r["MMD2_B3"] for r in rows if r["n"] == n]) for n in ns])
-    ax.errorbar(ns, mu, yerr=se, color=C[ci], marker=MK[ci], ms=4, capsize=0, label=f"random, $c={c}$, $m={m}$")
-    if (c, m) == (0.5, 4): ax.plot(ns, b3, color=C[ci], ls=":", lw=1.2, label="bound (Thm. 2), $c=0.5$, $m=4$")
-nn = np.array([100, 3200]); ax.plot(nn, 1.5e-6 * (nn / 100.) ** -2, color=GR, ls="--", lw=0.9); ax.text(3300, 1.5e-6 * 32 ** -2, r"$\propto n^{-2}$", color=GR, va="center")
+for ci, (c, m) in enumerate([(0.5, 4), (0.5, 10), (0.8, 4), (0.8, 10)]):
+    rows = [r for r in f11["synthetic"] if r["c"] == c and r["m"] == m]; ns = sorted({r["n"] for r in rows}); assert len(ns) == 6
+    mu = np.array([np.mean([r["MMD2"] for r in rows if r["n"] == n]) for n in ns]); se = np.array([np.std([r["MMD2"] for r in rows if r["n"] == n], ddof=1) / np.sqrt(3) for n in ns])
+    th = [r for r in f14 if r["c"] == c and r["m"] == m]; assert [r["n"] for r in th] == ns
+    ax.plot(ns, [r["ensemble"] for r in th], color=C[ci], lw=1.0, zorder=1)
+    ax.errorbar(ns, mu, yerr=se, color=C[ci], marker=MK[ci], ms=4, capsize=0, ls="none", label=f"random, $c={c}$, $m={m}$")
+ax.plot([], [], color=GR, lw=1.0, label="exact average (Prop. 1)")
 for ds, v in f10.items():
     n = {"genomic-805": 805, "dwave": 484, "MNIST": 784, "scale_free": 1000}[ds]
     ax.plot(n, v["MMD2_meanfield_avg"], marker="*", ms=9, color="#191919", ls="none", zorder=5)
