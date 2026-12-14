@@ -13,6 +13,7 @@ Its parity moments differ from the circuit's by at most `4 sum_{i<j in S} th_ij^
 | `analysis/iqp_io.py` | loader for the public trained parameters (restricted unpickler, no jax needed) |
 | `analysis/f9_mf.py` | brute-force check (n = 10) of the exact moment identity, the sampler moments, and the moment bound |
 | `analysis/f10_mf_mmd.py` | MMD^2 between the four public models and the sampler, exact moments on both sides |
+| `analysis/f10b_sigma_grid.py` | same on the bandwidth grid sigma = 4..15 (genomic, MNIST) |
 | `analysis/f11_bound.py` | bounds on public models and n-scaling on random dense couplings (Fig. 1) |
 | `analysis/f13_orders.py` | per-order agreement and errors against held-out data (Fig. 2) |
 | `analysis/make_split_ind.py`, `f5b_genomic.py`, `f12_small_tvd.py` | individual-level split, training of small IQP models, exact full-distribution comparison (Fig. 3) |
