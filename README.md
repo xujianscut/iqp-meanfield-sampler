@@ -7,9 +7,20 @@ For a one- and two-body IQP circuit `H^n exp(-i[sum_i th_i Z_i + sum_{i<j} th_ij
 `z ~ Uniform{+-1}^n`, sets `h_i = th_i + sum_j th_ij z_j`, and samples each bit independently with `P(x_i = 1) = sin^2(h_i)`.
 Its parity moments differ from the circuit's by at most `4 sum_{i<j in S} th_ij^2`.
 
+## Usage
+```python
+from analysis.iqp_io import load, CFG          # public trained parameters (see Setup)
+from analysis.meanfield import split_params, sample_meanfield
+n, _ = CFG["genomic-805"]
+th1, T = split_params(load("IqpSimulator_genomic-805"), n)
+X = sample_meanfield(th1, T, 10000, rng=0)      # (10000, 805) uint8 samples, no training, no quantum hardware
+```
+`python analysis/meanfield.py` runs a self-test against the exact sampler moments.
+
 ## Layout
 | file | content |
 |---|---|
+| `analysis/meanfield.py` | the sampler (`sample_meanfield`), parameter unpacking, exact sampler moments |
 | `analysis/iqp_io.py` | loader for the public trained parameters (restricted unpickler, no jax needed) |
 | `analysis/f9_mf.py` | brute-force check (n = 10) of the exact moment identity, the sampler moments, and the moment bound |
 | `analysis/f10_mf_mmd.py` | MMD^2 between the four public models and the sampler: exact moments for subsets of size <= 14, otherwise Monte Carlo with variance-corrected squares |

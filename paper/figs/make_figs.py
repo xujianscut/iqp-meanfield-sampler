@@ -13,7 +13,7 @@ NICE = {"genomic-805": "genomic", "dwave": "D-Wave", "MNIST": "MNIST", "scale_fr
 
 # ---------- Fig 1: MMD^2 vs n, simulation vs exact ensemble average (Proposition 1, f14) ----------
 fig, ax = plt.subplots(figsize=(3.4, 3.0))
-for ci, (c, m) in enumerate([(0.5, 4), (0.5, 10), (0.8, 4), (0.8, 10)]):
+for ci, (c, m) in enumerate([(0.5, 4), (0.5, 10), (0.8, 4)]):
     rows = [r for r in f11["synthetic"] if r["c"] == c and r["m"] == m]; ns = sorted({r["n"] for r in rows}); assert len(ns) == 6
     mu = np.array([np.mean([r["MMD2"] for r in rows if r["n"] == n]) for n in ns]); se = np.array([np.std([r["MMD2"] for r in rows if r["n"] == n], ddof=1) / np.sqrt(3) for n in ns])
     th = [r for r in f14 if r["c"] == c and r["m"] == m]; assert [r["n"] for r in th] == ns
@@ -23,7 +23,7 @@ ax.plot([], [], color=GR, lw=1.0, label="exact average (Prop. 1)")
 for ds, v in f10.items():
     n = {"genomic-805": 805, "dwave": 484, "MNIST": 784, "scale_free": 1000}[ds]
     ax.plot(n, v["MMD2_meanfield_avg"], marker="*", ms=9, color="#191919", ls="none", zorder=5)
-    off = {"MNIST": (-30, 4), "scale_free": (5, -2), "genomic-805": (5, -6), "dwave": (5, 2)}[ds]
+    off = {"MNIST": (-30, 4), "scale_free": (5, -2), "genomic-805": (6, -12), "dwave": (5, 2)}[ds]
     ax.annotate(NICE[ds], (n, v["MMD2_meanfield_avg"]), xytext=off, textcoords="offset points", fontsize=7)
 ax.plot([], [], marker="*", ms=8, color="#191919", ls="none", label="trained public models")
 ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("number of qubits $n$"); ax.set_ylabel(r"MMD$^2$(IQP, mean-field sampler)")
