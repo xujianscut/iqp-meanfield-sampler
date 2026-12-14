@@ -28,6 +28,7 @@ X = sample_meanfield(th1, T, 10000, rng=0)      # (10000, 805) uint8 samples, no
 | `analysis/f11_bound.py` | bounds on public models and n-scaling on random dense couplings (Fig. 1) |
 | `analysis/f14_ensemble.py` | exact ensemble average of MMD^2 for random dense couplings (Proposition 1, lines in Fig. 1) |
 | `analysis/f15_pair_lower.py` | exact pair-moment lower bound on MMD^2 for the public models (Corollary 2) |
+| `analysis/f16_kl.py` | KL divergence D(p_Q‖p_C) versus n (8 to 20 SNP windows and random circuits) and test-metric win counts of classical models (`python analysis/f16_kl.py trained` / `synthetic`); 8- and 20-SNP windows trained with `analysis/f5b/run_light.sh <n>` |
 | `analysis/f13_orders.py` | per-order agreement and errors against held-out data (Fig. 2) |
 | `analysis/make_split_ind.py`, `f5b_genomic.py`, `f12_small_tvd.py` | individual-level split, training of small IQP models, exact full-distribution comparison (Fig. 3) |
 | `paper/figs/make_figs.py` | figures from the JSON results in `analysis/` |
