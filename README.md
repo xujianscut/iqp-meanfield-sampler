@@ -1,7 +1,7 @@
 # Training-free classical sampling of trained IQP Born machines
 
 Code for "Trained IQP Born machines are classically sampleable at their training precision"
-(J. Xu, D. Zeng, Q. Zhao).
+(J. Xu, C. Li, D. Zeng, Q. Zhao).
 
 For a one- and two-body IQP circuit `H^n exp(-i[sum_i th_i Z_i + sum_{i<j} th_ij Z_i Z_j]) H^n |0>`, the mean-field sampler draws
 `z ~ Uniform{+-1}^n`, sets `h_i = th_i + sum_j th_ij z_j`, and samples each bit independently with `P(x_i = 1) = sin^2(h_i)`.
