@@ -1,0 +1,33 @@
+# Training-free classical sampling of trained IQP Born machines
+
+Code for "Trained IQP Born machines are classically sampleable at their training precision"
+(J. Xu, D. Zeng, Q. Zhao).
+
+For a one- and two-body IQP circuit `H^n exp(-i[sum_i th_i Z_i + sum_{i<j} th_ij Z_i Z_j]) H^n |0>`, the mean-field sampler draws
+`z ~ Uniform{+-1}^n`, sets `h_i = th_i + sum_j th_ij z_j`, and samples each bit independently with `P(x_i = 1) = sin^2(h_i)`.
+Its parity moments differ from the circuit's by at most `4 sum_{i<j in S} th_ij^2`.
+
+## Layout
+| file | content |
+|---|---|
+| `analysis/iqp_io.py` | loader for the public trained parameters (restricted unpickler, no jax needed) |
+| `analysis/f9_mf.py` | brute-force check (n = 10) of the exact moment identity, the sampler moments, and the moment bound |
+| `analysis/f10_mf_mmd.py` | MMD^2 between the four public models and the sampler, exact moments on both sides |
+| `analysis/f11_bound.py` | bounds on public models and n-scaling on random dense couplings (Fig. 1) |
+| `analysis/f13_orders.py` | per-order agreement and errors against held-out data (Fig. 2) |
+| `analysis/make_split_ind.py`, `f5b_genomic.py`, `f12_small_tvd.py` | individual-level split, training of small IQP models, exact full-distribution comparison (Fig. 3) |
+| `paper/figs/make_figs.py` | figures from the JSON results in `analysis/` |
+
+Result JSONs and the trained small-model parameters (`analysis/f5b/`) are included, so `make_figs.py` runs without recomputation.
+
+## Setup
+Python 3.11 with `pennylane==0.39`, `jax==jaxlib==0.4.35`, `autoray<0.7`, `optax`, `numpy`, `pandas`, `scikit-learn`, `matplotlib`, and
+[`iqpopt`](https://github.com/XanaduAI/iqpopt) (only needed for training, `f5b_genomic.py`).
+
+```
+export IQP_ROOT=$PWD                      # default: repository root
+git clone https://github.com/XanaduAI/scaling-gqml repos/scaling-gqml   # trained parameters
+```
+Data: the 805-SNP haplotypes (`real805.hapt`, from the download script in `scaling-gqml/paper/datasets/genomic`) go to `data/genomic/`;
+the haplotype-level split used by the original work is `data/genomic/train.csv,test.csv`, the individual-level split is made by
+`make_split_ind.py`. D-Wave data: Zenodo record referenced in `scaling-gqml/paper/datasets/dwave`, files `data/dwave/train.csv,test.csv`.
