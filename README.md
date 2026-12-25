@@ -39,6 +39,7 @@ X = sample_meanfield(th1, T, 10000, rng=0)      # (10000, 805) uint8 samples, no
 | `analysis/make_split_ind.py`, `f5b_genomic.py`, `f12_small_tvd.py` | individual-level split, training of small IQP models, exact full-distribution comparison (Fig. 5) |
 | `analysis/f23_pairs.py` | pair correlations of held-out data, circuit (exact) and 10^5 sampler strings for the genomic and D-Wave models (Fig. 3a) |
 | `analysis/f24_impute_figure.py` | per-context probabilities and per-individual scores of the imputation task (Fig. 4) |
+| `analysis/f25_hidden_exact.py` | state-vector check that the visible marginal is reproduced exactly without visible-visible couplings (Corollary 3) |
 | `paper/figs/make_figs_letter.py` | figures of the earlier letter version |
 | `paper/figs/make_figs.py` | figures from the JSON results in `analysis/` |
 
