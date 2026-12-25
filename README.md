@@ -25,18 +25,21 @@ X = sample_meanfield(th1, T, 10000, rng=0)      # (10000, 805) uint8 samples, no
 | `analysis/f9_mf.py` | brute-force check (n = 10) of the exact moment identity, the sampler moments, and the moment bound |
 | `analysis/f10_mf_mmd.py` | MMD^2 between the four public models and the sampler: exact moments for subsets of size <= 14, otherwise Monte Carlo with variance-corrected squares |
 | `analysis/f10b_sigma_grid.py` | same on the bandwidth grid sigma = 4..15 (genomic, MNIST) |
-| `analysis/f11_bound.py` | bounds on public models and n-scaling on random dense couplings (Fig. 1) |
-| `analysis/f14_ensemble.py` | exact ensemble average of MMD^2 for random dense couplings (Proposition 1, lines in Fig. 1) |
+| `analysis/f11_bound.py` | bounds on public models and n-scaling on random dense couplings (Fig. 2a) |
+| `analysis/f14_ensemble.py` | exact ensemble average of MMD^2 for random dense couplings (Proposition 1, lines in Fig. 2a) |
 | `analysis/f15_pair_lower.py` | exact pair-moment lower bound on MMD^2 for the public models (Corollary 2) |
 | `analysis/f18_local_tv.py` | total variation between circuit and sampler on random 4- and 6-qubit marginals of the public models, with the bound of Theorem 3 |
-| `analysis/f22_multistep_lightcone.py` | exact check of the light-cone bound for multi-step conditional generation (Corollary 4, Supplemental Material S6): two-step 4 + 5 bit and three-step 18-bit generators, numpy only |
+| `analysis/f22_multistep_lightcone.py` | exact check of the light-cone bound for multi-step conditional generation (Corollary S1, Supplementary Section 6): two-step 4 + 5 bit and three-step 18-bit generators, numpy only |
 | `analysis/f16_kl.py` | KL divergence D(p_Q‖p_C) versus n (8 to 20 SNP windows and random circuits) and test-metric win counts of classical models (`python analysis/f16_kl.py trained` / `synthetic`); 8- and 20-SNP windows trained with `analysis/f5b/run_light.sh <n>` |
 | `analysis/f17_gpu.py`, `f17_eval.py`, `f17_mixture.py` | re-implemented trained Bernoulli-mixture spoofer (hyperparameters of arXiv:2612.00529, Table I): GPU fit and timing (`python f17_gpu.py <dataset> <params.npy>`, params from `iqp_io.load`), MMD^2 on the same subset draws as the sampler (`f17_eval.py`), CPU-only version (`f17_mixture.py`) |
 | `analysis/f19_orders_objective.py` | circuit vs pairwise Ising model trained on the same exact kernel objective, bandwidths scaled by 1, 0.5, 0.3, 0.15 (`python analysis/f19_orders_objective.py <n> <window seed>`; results for n = 12 and 16 in `analysis/f19/`; n = 16 needs about 4 GB of memory per process) |
 | `analysis/f20_downstream.py`, `f20_certificate.py`, `f20_verify.py` | SNP imputation from two neighbors on each side with the public genomic model: held-out accuracy and log loss of circuit and sampler, worst case over all 2^805 strings by dynamic programming, independent re-evaluation |
 | `analysis/f21_pairwise_residual.py` | test log-likelihood of (1-t)B + t p_Q, with B the pairwise maximum-entropy projection of the circuit |
-| `analysis/f13_orders.py` | per-order agreement and errors against held-out data (Fig. 2) |
-| `analysis/make_split_ind.py`, `f5b_genomic.py`, `f12_small_tvd.py` | individual-level split, training of small IQP models, exact full-distribution comparison (Fig. 3) |
+| `analysis/f13_orders.py` | per-order agreement and errors against held-out data (Fig. 3c,d) |
+| `analysis/make_split_ind.py`, `f5b_genomic.py`, `f12_small_tvd.py` | individual-level split, training of small IQP models, exact full-distribution comparison (Fig. 5) |
+| `analysis/f23_pairs.py` | pair correlations of held-out data, circuit (exact) and 10^5 sampler strings for the genomic and D-Wave models (Fig. 3a) |
+| `analysis/f24_impute_figure.py` | per-context probabilities and per-individual scores of the imputation task (Fig. 4) |
+| `paper/figs/make_figs_letter.py` | figures of the earlier letter version |
 | `paper/figs/make_figs.py` | figures from the JSON results in `analysis/` |
 
 Result JSONs and the trained small-model parameters (`analysis/f5b/`) are included, so `make_figs.py` runs without recomputation.

@@ -1,0 +1,28 @@
+{
+ "genomic-805": {
+  "n": 805.0,
+  "sec_for_samples": 1.2931320667266846,
+  "n_samples": 100000.0,
+  "n_test": 1670.0,
+  "pearson_samples_vs_circuit": 0.9996605990399624,
+  "maxabs_exact": 0.007699385511368728,
+  "rms_samples_vs_circuit": 0.0031407026703903678,
+  "rms_exact_sampler_vs_circuit": 0.0005347956409810515,
+  "rms_circuit_vs_data": 0.0628505980336699,
+  "pearson_circuit_vs_data": 0.9506672854483311,
+  "single_max": 0.10721272515481653
+ },
+ "dwave": {
+  "n": 484.0,
+  "sec_for_samples": 0.7065799236297607,
+  "n_samples": 100000.0,
+  "n_test": 60000.0,
+  "pearson_samples_vs_circuit": 0.9998942095257192,
+  "maxabs_exact": 0.13232244545453792,
+  "rms_samples_vs_circuit": 0.004908023283357573,
+  "rms_exact_sampler_vs_circuit": 0.003592783517792923,
+  "rms_circuit_vs_data": 0.14983549571202134,
+  "pearson_circuit_vs_data": 0.9537842718488885,
+  "single_max": 0.06787156563155156
+ }
+}
