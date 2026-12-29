@@ -2,7 +2,7 @@
  "cases": 38100,
  "violations": 0,
  "max_ratio_moment": 0.9995535162993409,
- "max_ratio_tv": 0.6283655629069331,
+ "max_ratio_tv": 0.6638101607207793,
  "max_TV_when_no_internal": 6.84865409001084e-16,
  "hidden_max_TV": 1.2834785317883401e-15,
  "three_body": [

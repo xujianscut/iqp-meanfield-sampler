@@ -30,16 +30,17 @@ def brute_check():  # verify pair_moments against the generic Lemma-1 evaluator 
         S = [i, j]; out = np.ones(n, bool); out[S] = False; Z = np.array([[1, 1], [1, -1], [-1, 1], [-1, -1]])
         mq = np.mean(np.cos(2 * Z @ t1[S]) * np.prod(np.cos(2 * Z @ T[np.ix_(S, out)]), axis=1))
         assert abs(mq - M[i, j]) < 1e-12, (mq, M[i, j])
-brute_check()
-f10 = json.load(open(ROOT + "/analysis/f10_mf_mmd.json")); res = {}
-for ds, sig in SIG.items():
-    n, w = CFG[ds]; t1, T = split(np.asarray(load(f"IqpSimulator_{ds}")), n); M = pair_moments(t1, T); iu = np.triu_indices(n, 1)
-    S2 = float(np.sum(M[iu] ** 2 * np.sin(2 * T[iu]) ** 4))
-    lb = [((1 - np.exp(-1 / (2 * s * s))) / 2) ** 2 * (1 - (1 - np.exp(-1 / (2 * s * s))) / 2) ** (n - 2) * S2 for s in sig]
-    meas = [f10[ds][f"sigma{s:.2f}"]["MMD2_meanfield"] for s in sig]
-    res[ds] = {"lower_bound_avg": float(np.mean(lb)), "MMD2_avg": float(np.mean(meas)), "ratio_avg": float(np.mean(lb) / np.mean(meas)),
-               "per_sigma": [{"sigma": s, "lower": l, "MMD2": m} for s, l, m in zip(sig, lb, meas)],
-               "rms_pair_moment": float(np.sqrt(np.mean(M[iu] ** 2))), "n2_sum": float(n * n * S2)}
-    print(ds, {k: (f"{v:.3g}" if isinstance(v, float) else "") for k, v in res[ds].items() if k != "per_sigma"},
-          [f"{l:.2g}/{m:.2g}" for l, m in zip(lb, meas)], flush=True)
-json.dump(res, open(ROOT + "/analysis/f15_pair_lower.json", "w"), indent=1)
+if __name__ == "__main__":
+    brute_check()
+    f10 = json.load(open(ROOT + "/analysis/f10_mf_mmd.json")); res = {}
+    for ds, sig in SIG.items():
+        n, w = CFG[ds]; t1, T = split(np.asarray(load(f"IqpSimulator_{ds}")), n); M = pair_moments(t1, T); iu = np.triu_indices(n, 1)
+        S2 = float(np.sum(M[iu] ** 2 * np.sin(2 * T[iu]) ** 4))
+        lb = [((1 - np.exp(-1 / (2 * s * s))) / 2) ** 2 * (1 - (1 - np.exp(-1 / (2 * s * s))) / 2) ** (n - 2) * S2 for s in sig]
+        meas = [f10[ds][f"sigma{s:.2f}"]["MMD2_meanfield"] for s in sig]
+        res[ds] = {"lower_bound_avg": float(np.mean(lb)), "MMD2_avg": float(np.mean(meas)), "ratio_avg": float(np.mean(lb) / np.mean(meas)),
+                   "per_sigma": [{"sigma": s, "lower": l, "MMD2": m} for s, l, m in zip(sig, lb, meas)],
+                   "rms_pair_moment": float(np.sqrt(np.mean(M[iu] ** 2))), "n2_sum": float(n * n * S2)}
+        print(ds, {k: (f"{v:.3g}" if isinstance(v, float) else "") for k, v in res[ds].items() if k != "per_sigma"},
+              [f"{l:.2g}/{m:.2g}" for l, m in zip(lb, meas)], flush=True)
+    json.dump(res, open(ROOT + "/analysis/f15_pair_lower.json", "w"), indent=1)

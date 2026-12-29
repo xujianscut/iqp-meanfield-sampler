@@ -9,7 +9,11 @@ for d, t in N:
         assert abs(float(k[5:]) - l["sigma"]) < .01 and abs(l["MMD2"] / v["MMD2_meanfield"] - 1) < 1e-3
         rows.append(f"{t if i == 0 else ''} & {float(k[5:]):.2f} & {v['mean_k']:.1f} & {sci(v['MMD2_meanfield'])} $\\pm$ {sci(v['se'])} & {sci(l['lower'])} & {sci(v['MMD2_product'])}" + r" \\")
 print("\n".join(rows)); print()
-R = list(J(A + "f16_kl_trained.json").values()); ns = (8, 12, 16, 20); assert len(R) == 20
+R = J(A + "f16_kl_trained.json"); K = J(A + "f28_training_kernel.json"); ns = (8, 12, 16, 20); assert len(R) == 20 and set(R) == set(K)
+for k, v in R.items():      # MMD^2 in the training kernel and the converged maximum-entropy fit
+    r, d = K[k], v["vs_data"]; d["IQP"]["MMD2"] = r["Q"]; d["maxent2_data"].update(MMD2=r["M"], NLL_test=r["M_nll"], TVD_test=r["M_tv"])
+    if "C" in r: d["meanfield"]["MMD2"] = r["C"]; v["MMD2_QC"] = r["QC"]
+R = list(R.values())
 def cell(f):
     o = []
     for n in ns:
@@ -19,6 +23,6 @@ def cell(f):
 g = lambda *k: lambda v: (lambda d: d)(__import__("functools").reduce(lambda a, b: a.get(b) if isinstance(a, dict) else None, k, v))
 diff = lambda b, m: lambda v: None if m not in v["vs_data"].get(b, {}) else v["vs_data"]["IQP"][m] - v["vs_data"][b][m]
 def line(name, f, d, s=1): print(name + " & " + " & ".join("n/a" if c is None else f"${s*c[0]:.{d}f}\\pm{s*c[1]:.{d}f}$" for c in cell(f)) + r" \\")
-line(r"$D(\pq\|\pc)$ (bits)", g("KL_QC"), 2); line(r"$D(\pc\|\pq)$ (bits)", g("KL_CQ"), 2); line(r"$\TV(\pq,\pc)$", g("TVD"), 3); line(r"$10^4\,\MMD^2(\pq,\pc)$", g("vs_circuit", "meanfield", "MMD2_atrain"), 1, 1e4)
-for m, t, d, s in [("NLL_test", "log loss (bits)", 2, 1), ("TVD_test", "total variation", 3, 1), ("MMD2_atrain", r"$10^4\,\MMD^2$", 1, 1e4)]:
+line(r"$D(\pq\|\pc)$ (bits)", g("KL_QC"), 2); line(r"$D(\pc\|\pq)$ (bits)", g("KL_CQ"), 2); line(r"$\TV(\pq,\pc)$", g("TVD"), 3); line(r"$10^4\,\MMD^2(\pq,\pc)$", g("MMD2_QC"), 1, 1e4)
+for m, t, d, s in [("NLL_test", "log loss (bits)", 2, 1), ("TVD_test", "total variation", 3, 1), ("MMD2", r"$10^4\,\MMD^2$", 1, 1e4)]:
     line(f"Circuit, {t}", g("vs_data", "IQP", m), d, s); line(f"Sampler, {t}", g("vs_data", "meanfield", m), d, s); line(f"Pairwise maximum entropy, {t}", g("vs_data", "maxent2_data", m), d, s)

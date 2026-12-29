@@ -66,7 +66,7 @@ def fig2():
     ax = f.add_axes([.10, b, .255, h]); tag(ax, "b", dx=-32); y = np.arange(4)
     assert len(f10) == 4
     ax.plot([f10[d]["MMD2_product_avg"] for d in DS], y, ls="none", marker="^", ms=5, color=CL, label="Product")
-    ax.plot([7.2e-3, 7.7e-4], [0, 2], ls="none", marker="D", ms=4, mfc="white", mec=QC, mew=1.1, label="Circuit to data")
+    H = J(A + "f32_heldout_mmd.json"); ax.plot([H["dwave"]["MMD2"], H["genomic-805"]["MMD2"]], [0, 2], ls="none", marker="D", ms=4, mfc="white", mec=QC, mew=1.1, label="Circuit to data")
     ax.plot([f10[d]["MMD2_meanfield_avg"] for d in DS], y, ls="none", marker="o", ms=5, color=SC, label="Sampler")
     ax.set_xscale("log"); ax.set_xlim(2e-8, .1); ax.set_xticks([1e-7, 1e-5, 1e-3, 1e-1]); ax.set_ylim(3.5, -.5); ax.set_yticks([]); ax.set_xlabel("MMD$^2$")
     for i, d in enumerate(DS): ax.axhline(i, color="#e4e4e4", lw=.6, zorder=0); ax.text(3.2e-8, i - .30 if d != "genomic-805" else i - .30, NICE[d], fontsize=7, va="center")
@@ -114,7 +114,9 @@ def fig4():
     axs[1].set_xlim(64, 73); axs[1].set_xticks([65, 70]); axs[2].set_xlim(.75, .9); axs[2].set_xticks([.75, .8, .85, .9], ["0.75", "", "", "0.90"]); axs[2].set_xlim(.745, .905); save(f, "fig4_imputation")
 
 def fig5():
-    g = list(J(A + "f16_kl_trained.json").values()); assert len(g) == 20; ns = [8, 12, 16, 20]
+    g = J(A + "f16_kl_trained.json"); C = J(A + "f28_training_kernel.json"); assert set(g) == set(C)
+    for k in g: g[k]["vs_data"]["maxent2_data"]["NLL_test"] = C[k]["M_nll"]   # converged maximum-entropy fit
+    g = list(g.values()); assert len(g) == 20; ns = [8, 12, 16, 20]
     f, axs = plt.subplots(1, 3, figsize=(W, 2.1), gridspec_kw=dict(width_ratios=[.8, 1, 1.15])); f.subplots_adjust(left=.09, right=.99, bottom=.19, top=.80, wspace=.55); ax = axs[0]
     for v in g: ax.plot(v["n"] + (v["seed"] - 2) * .35, v["KL_QC"], marker="o", ms=3, color=SC, alpha=.45, mew=0, ls="none")
     mu = np.array([np.mean([v["KL_QC"] for v in g if v["n"] == n]) for n in ns]); ax.plot(ns, mu, color=INK, lw=1.2, marker="_", ms=9, mew=1.4); ax.set_ylim(0, .36); ax.set_xticks(ns); ax.set_xlabel("Number of qubits $n$"); ax.set_ylabel(r"$D(p_\mathrm{Q}\Vert p_\mathrm{C})$ (bits)"); tag(ax, "a", dx=-28)

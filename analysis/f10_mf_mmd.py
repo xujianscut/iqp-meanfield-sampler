@@ -25,22 +25,23 @@ def mom(S, t1, T, rng):
     vD = 0. if exact else D.var(ddof=1) / len(D)            # unbiased square: E[dbar^2] - var/N = (E D)^2
     vq = 0. if exact else q.var(ddof=1) / len(q)
     return mq, vq, d * d - vD, 4 * np.sum(np.triu(T[np.ix_(S, S)], 1) ** 2), exact
-res = {}
-for ds, sig in SIG.items():
-    n, w = CFG[ds]; th = np.asarray(load(f"IqpSimulator_{ds}")); t1, T = split(th, n); rng = np.random.default_rng(0)
-    # exact single-bit IQP moments -> product baseline moment = prod_i mu_Q({i})
-    mu1 = np.array([np.cos(2 * t1[i]) * np.prod(np.cos(2 * np.delete(T[i], i))) for i in range(n)])
-    pr = {"pair_rms_sqrt_n": float(np.sqrt(np.mean(T[np.triu_indices(n, 1)] ** 2) * n)), "max_abs_pair": float(np.abs(T).max())}
-    for s in sig:
-        a = (1 - np.exp(-1 / (2 * s ** 2))) / 2; dC, dP, bnd, ks, mc_ = [], [], [], [], []
-        for _ in range(NOPS):
-            S = np.flatnonzero(rng.random(n) < a)
-            if len(S) == 0: dC.append(0.); dP.append(0.); bnd.append(0.); ks.append(0); continue
-            mq, vq, d2, b, ex = mom(S, t1, T, rng); dC.append(d2); dP.append((mq - np.prod(mu1[S])) ** 2 - vq); bnd.append(b ** 2); ks.append(len(S)); mc_.append(not ex)
-        pr[f"sigma{s:.2f}"] = {"MMD2_meanfield": float(np.mean(dC)), "se": float(np.std(dC) / np.sqrt(NOPS)), "MMD2_product": float(np.mean(dP)),
-                               "MMD2_bound": float(np.mean(bnd)), "mean_k": float(np.mean(ks)), "max_k": int(np.max(ks)), "frac_mc": float(np.mean(mc_)) if mc_ else 0.}
-    pr["MMD2_meanfield_avg"] = float(np.mean([pr[f"sigma{s:.2f}"]["MMD2_meanfield"] for s in sig]))
-    pr["MMD2_product_avg"] = float(np.mean([pr[f"sigma{s:.2f}"]["MMD2_product"] for s in sig]))
-    pr["MMD2_bound_avg"] = float(np.mean([pr[f"sigma{s:.2f}"]["MMD2_bound"] for s in sig]))
-    res[ds] = pr; print(ds, json.dumps(pr), flush=True)
-    json.dump(res, open(ROOT + "/analysis/f10_mf_mmd.json", "w"), indent=1)
+if __name__ == "__main__":
+    res = {}
+    for ds, sig in SIG.items():
+        n, w = CFG[ds]; th = np.asarray(load(f"IqpSimulator_{ds}")); t1, T = split(th, n); rng = np.random.default_rng(0)
+        # exact single-bit IQP moments -> product baseline moment = prod_i mu_Q({i})
+        mu1 = np.array([np.cos(2 * t1[i]) * np.prod(np.cos(2 * np.delete(T[i], i))) for i in range(n)])
+        pr = {"pair_rms_sqrt_n": float(np.sqrt(np.mean(T[np.triu_indices(n, 1)] ** 2) * n)), "max_abs_pair": float(np.abs(T).max())}
+        for s in sig:
+            a = (1 - np.exp(-1 / (2 * s ** 2))) / 2; dC, dP, bnd, ks, mc_ = [], [], [], [], []
+            for _ in range(NOPS):
+                S = np.flatnonzero(rng.random(n) < a)
+                if len(S) == 0: dC.append(0.); dP.append(0.); bnd.append(0.); ks.append(0); continue
+                mq, vq, d2, b, ex = mom(S, t1, T, rng); dC.append(d2); dP.append((mq - np.prod(mu1[S])) ** 2 - vq); bnd.append(b ** 2); ks.append(len(S)); mc_.append(not ex)
+            pr[f"sigma{s:.2f}"] = {"MMD2_meanfield": float(np.mean(dC)), "se": float(np.std(dC) / np.sqrt(NOPS)), "MMD2_product": float(np.mean(dP)),
+                                   "MMD2_bound": float(np.mean(bnd)), "mean_k": float(np.mean(ks)), "max_k": int(np.max(ks)), "frac_mc": float(np.mean(mc_)) if mc_ else 0.}
+        pr["MMD2_meanfield_avg"] = float(np.mean([pr[f"sigma{s:.2f}"]["MMD2_meanfield"] for s in sig]))
+        pr["MMD2_product_avg"] = float(np.mean([pr[f"sigma{s:.2f}"]["MMD2_product"] for s in sig]))
+        pr["MMD2_bound_avg"] = float(np.mean([pr[f"sigma{s:.2f}"]["MMD2_bound"] for s in sig]))
+        res[ds] = pr; print(ds, json.dumps(pr), flush=True)
+        json.dump(res, open(ROOT + "/analysis/f10_mf_mmd.json", "w"), indent=1)

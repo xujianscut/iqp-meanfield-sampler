@@ -1,6 +1,6 @@
 """F26: exact check of the bounds for diagonal gates of arbitrary order (all gates on subsets g of [n], n=7, orders up to 5).
 moment: |dmu(S)| <= 2 sqrt(sum_{|g&S| odd>=3} t_g^2) + 2 sum_{|g&S|>=2} |g&S| t_g^2
-local : TV_A <= sqrt(sum_{odd>=3} t^2) + (1+3^d)/2 sum_{even>=2} t^2 + (1+sqrt3)/2 sum_{>=2}|g&A| t^2, d = largest even |g&A|; exact if every gate has at most one qubit in A."""
+local : TV_A <= sqrt(sum_{odd>=3} t^2) + 1/2 sum_{even>=2} (1+3^|g&A|) t^2 + (1+sqrt3)/2 sum_{>=2}|g&A| t^2; exact if every gate has at most one qubit in A."""
 import json, itertools, numpy as np
 n = 7; N = 2 ** n; X = (np.arange(N)[:, None] >> np.arange(n)) & 1; Z = 1. - 2 * X
 pc = np.array([bin(i).count("1") for i in range(N)]); CH = 1. - 2 * (pc[np.arange(N)[:, None] & np.arange(N)] & 1)   # CH[x,g] = z_g
@@ -16,8 +16,8 @@ for trial in range(300):
     for i in range(n): t[1 << i] = one[i]
     q, c = dists(t); assert abs(q.sum() - 1) < 1e-10 and abs(c.sum() - 1) < 1e-10; dm = CH @ (q - c)
     for S in range(1, N):
-        k = pc[np.arange(N) & S]; t2 = t ** 2; odd = t2[(k >= 3) & (k % 2 == 1)].sum(); ev = t2[(k >= 2) & (k % 2 == 0)].sum(); w = (t2 * k)[k >= 2].sum(); act = k[(t != 0) & (k % 2 == 0)].max(initial=0)
-        bm = 2 * odd ** .5 + 2 * w; bt = odd ** .5 + (1 + 3. ** act) / 2 * ev * (ev > 0) + (1 + 3 ** .5) / 2 * w; tv = .5 * np.abs(marg(q - c, S)).sum(); cnt += 1
+        k = pc[np.arange(N) & S]; t2 = t ** 2; odd = t2[(k >= 3) & (k % 2 == 1)].sum(); e_ = (k >= 2) & (k % 2 == 0); ev = (t2 * (1 + 3. ** k))[e_].sum() / 2; w = (t2 * k)[k >= 2].sum()
+        bm = 2 * odd ** .5 + 2 * w; bt = odd ** .5 + ev + (1 + 3 ** .5) / 2 * w; tv = .5 * np.abs(marg(q - c, S)).sum(); cnt += 1
         viol += (abs(dm[S]) > bm + 1e-10) + (tv > bt + 1e-10)
         if w > 0: rm, rt = max(rm, abs(dm[S]) / bm), max(rt, tv / bt)
         else: ex = max(ex, tv)
